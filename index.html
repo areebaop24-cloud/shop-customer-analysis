@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop customer analysis</title>
+<meta name="description" content="An interactive dashboard about one year of sales from a UK online gift shop: who buys, who stopped buying, and what the shop can do.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1020);--ink:light-dark(#0f1a33,#eef2fb);--soft:light-dark(#4d5a78,#a9b5cf);--line:light-dark(#dbe1ee,#26304a);--zone:light-dark(#f2f5fb,#111a30);--bar:light-dark(#8ea2cd,#5f77ad);--hot:light-dark(#d30d50,#ff5c92);--navy:#0b1f4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}p{margin:0;max-width:66ch}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.soft{color:var(--soft)}.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:end}
+header h1{font-size:clamp(34px,4.6vw,56px);font-weight:800}
+header p{margin-top:18px;color:#cdd7ef;font-size:17px}
+.tenths{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:300px}
+.tenths div{background:#5871ab;border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.tenths div:first-child{background:#ff3d7f}
+.tenths b{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-4px);font-size:14px}
+.tenths div:first-child b{font:800 34px "Red Hat Display",system-ui,sans-serif;left:0;transform:translate(0,-4px)}
+.cap{border-top:1px solid #45598c;padding-top:10px;font-size:14px;color:#cdd7ef;margin-top:0}
+@media(max-width:720px){header .in{grid-template-columns:minmax(0,1fr)}.tenths{height:230px}}
+</style>
+<header class="band"><div class="in">
+  <div><h1>433 customers bring in 60% of this shop's money</h1>
+  <p>One year of real sales from a UK online gift shop. After cleaning, 519,686 sales rows show who buys, who stopped buying, and what the shop can do about it.</p></div>
+  <figure style="margin:0"><div class="tenths" id="tenths" role="img" aria-label="Share of revenue by customer group. The top 10 percent of customers bring in 60 percent, the next 10 percent bring in 14 percent, and the rest get smaller."></div>
+  <figcaption class="cap">Share of revenue. Each bar is 10% of customers, biggest spenders on the left.</figcaption></figure>
+</div></header>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-bottom:1px solid var(--line)}
+.facts>div{padding:4px 0 26px}.facts .num{font-size:clamp(26px,3.4vw,40px);font-weight:800}.facts span{color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:44px}
+.two p{margin:12px 0 18px}
+svg{display:block;width:100%;height:270px;overflow:visible}svg text{fill:var(--soft);font:13px "Red Hat Text",sans-serif}svg .k{fill:var(--ink);font-weight:700}
+.tip{position:fixed;z-index:9;background:var(--ink);color:var(--bg);padding:7px 11px;border-radius:6px;font-size:14px;pointer-events:none;opacity:0}
+@media(max-width:720px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in">
+  <div class="facts" id="facts"></div>
+  <div class="two">
+    <div><h2>Autumn is the busy season</h2><p class="soft">September to November brought in 36% of the year's revenue. December looks low only because the data stops on the 9th.</p><svg id="months" role="img" aria-label="Monthly revenue from December 2010 to December 2011, highest in November 2011"></svg></div>
+    <div><h2>New customers return slowly</h2><p class="soft">Only 14% ordered again within 30 days. Half were back by day 122. Based on 2,071 customers first seen from January to June 2011.</p><svg id="again" role="img" aria-label="Share of new customers who ordered again, rising from 14 percent at day 30 to 59 percent at day 160"></svg></div>
+  </div>
+</div></section>
+<div class="tip" id="tip" role="status"></div>
+
+<style>
+.groups{background:var(--zone)}
+.g{display:grid;grid-template-columns:190px minmax(0,1fr) 120px 110px;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.g small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.track{height:26px}.track i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:4px}
+.g b{font-variant-numeric:tabular-nums}.g.hot i{background:var(--hot)}.g.hot h3{color:var(--hot)}
+.gh{padding:26px 0 8px;font-size:14px;color:var(--soft)}
+@media(max-width:720px){.g{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px}.g .track{grid-column:1/-1;grid-row:2;height:16px}.gh span:nth-child(2){display:none}}
+</style>
+<section class="band groups"><div class="in">
+  <h2>139 good customers have gone quiet</h2>
+  <p class="soft" style="margin-top:12px">Two questions make five groups: did they buy in the last 90 days, and how many orders did they make? The slipping regulars ordered about 5 times, then stopped, even in the busiest season.</p>
+  <div class="g gh"><span>Group</span><span>Revenue in the year</span><span></span><span>Customers</span></div>
+  <div id="groups"></div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:28px}
+.calc>div{border:1px solid var(--line);border-radius:12px;padding:clamp(18px,2.6vw,30px)}
+.calc .num{font-size:clamp(34px,5vw,54px);font-weight:800;color:var(--hot);margin:18px 0 6px}
+label{display:block;margin-top:16px;font-weight:500}label output{float:right;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0;cursor:pointer}
+@media(max-width:720px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in">
+  <h2>Try the numbers yourself</h2>
+  <div class="calc">
+    <div><h3>How many customers should the shop focus on?</h3>
+      <label for="top">Top customers to look after <output id="topO"></output></label><input type="range" id="top" min="1" max="50" value="10">
+      <div class="num" id="topN"></div><p class="soft" id="topT"></p></div>
+    <div><h3>What is winning back the 139 worth?</h3>
+      <label for="ret">Customers who return <output id="retO"></output></label><input type="range" id="ret" min="5" max="100" step="5" value="30">
+      <label for="sp">Their spending compared with before <output id="spO"></output></label><input type="range" id="sp" min="10" max="100" step="10" value="50">
+      <div class="num" id="winN"></div><p class="soft">An estimate for one year. The two percentages are your guess, not a result from the data.</p></div>
+  </div>
+</div></section>
+
+<style>
+.do{background:var(--navy);color:#fff}.do ol{margin:26px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.do li{border-top:3px solid #ff3d7f;padding-top:16px}.do li p{color:#cdd7ef;margin-top:8px}
+@media(max-width:720px){.do ol{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band do"><div class="in"><h2>What the shop should do</h2>
+<ol><li><h3>Look after the top 10%</h3><p>Give these 433 customers a named contact and early access to the autumn stock.</p></li>
+<li><h3>Win back the slipping regulars</h3><p>They spent £233,000 in the year. The project saves their list, ready to contact.</p></li>
+<li><h3>Test a second-order offer</h3><p>Send it in the first month to half of the new customers, then compare the two halves.</p></li></ol></div></section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}td,th{padding:9px 0;border-bottom:1px solid var(--line);text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
+.how ul{padding-left:20px;margin:14px 0 0}.how li{margin-bottom:9px}a{color:inherit;text-underline-offset:3px}
+@media(max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in how">
+  <div><h2>How the data was cleaned</h2><p class="soft" style="margin-top:12px">The biggest sale in the raw file, £168,470 of paper craft birds, was cancelled 12 minutes later. Counting it would give a false result.</p>
+  <table><caption hidden>Cleaning steps and number of rows</caption><tbody id="log"></tbody></table></div>
+  <div><h2>Limits</h2><ul>
+  <li>15% of the revenue has no customer number, so the customer results cover the other 85%.</li>
+  <li>The file covers one year. Some "new" customers may have bought before it starts.</li>
+  <li>Many buyers are small shops, so one customer can place very large orders.</li>
+  <li>The data shows who stopped buying, not why.</li></ul>
+  <p style="margin-top:22px"><b>Built with</b> Python, pandas, SQL (SQLite), HTML, CSS and JavaScript.</p>
+  <p style="margin-top:8px"><b>Data:</b> <a href="https://archive.ics.uci.edu/dataset/352/online+retail">UCI Online Retail</a>, 1 December 2010 to 9 December 2011, CC BY 4.0.</p></div>
+</div></section>
+
+<script>
+{
+const D={"totals": {"revenue": 9821025.0, "orders": 19647, "customers": 4324, "revenue_no_customer_id": 1509593.0}, "monthly": [{"month": "2010-12", "revenue": 766854.0, "orders": 1542}, {"month": "2011-01", "revenue": 564715.0, "orders": 1073}, {"month": "2011-02", "revenue": 504698.0, "orders": 1088}, {"month": "2011-03", "revenue": 682170.0, "orders": 1431}, {"month": "2011-04", "revenue": 509496.0, "orders": 1225}, {"month": "2011-05", "revenue": 732599.0, "orders": 1652}, {"month": "2011-06", "revenue": 690022.0, "orders": 1511}, {"month": "2011-07", "revenue": 682448.0, "orders": 1445}, {"month": "2011-08", "revenue": 715152.0, "orders": 1336}, {"month": "2011-09", "revenue": 1017635.0, "orders": 1807}, {"month": "2011-10", "revenue": 1070957.0, "orders": 1986}, {"month": "2011-11", "revenue": 1439149.0, "orders": 2740}, {"month": "2011-12", "revenue": 445130.0, "orders": 811}], "tenths": [{"tenth": 1, "customers": 433, "revenue": 4989823.0, "percent": 60.0}, {"tenth": 2, "customers": 433, "revenue": 1135846.0, "percent": 13.7}, {"tenth": 3, "customers": 433, "revenue": 703457.0, "percent": 8.5}, {"tenth": 4, "customers": 433, "revenue": 473847.0, "percent": 5.7}, {"tenth": 5, "customers": 432, "revenue": 333026.0, "percent": 4.0}, {"tenth": 6, "customers": 432, "revenue": 244594.0, "percent": 2.9}, {"tenth": 7, "customers": 432, "revenue": 173639.0, "percent": 2.1}, {"tenth": 8, "customers": 432, "revenue": 128309.0, "percent": 1.5}, {"tenth": 9, "customers": 432, "revenue": 84279.0, "percent": 1.0}, {"tenth": 10, "customers": 432, "revenue": 44613.0, "percent": 0.5}], "segments": [{"segment": "Active regulars", "customers": 1350, "revenue": 6422660.0, "average_revenue": 4758.0, "average_orders": 9.5}, {"segment": "Growing", "customers": 881, "revenue": 766004.0, "average_revenue": 869.0, "average_orders": 2.4}, {"segment": "Gone quiet", "customers": 1309, "revenue": 638215.0, "average_revenue": 488.0, "average_orders": 1.4}, {"segment": "New", "customers": 645, "revenue": 251591.0, "average_revenue": 390.0, "average_orders": 1.0}, {"segment": "Slipping regulars", "customers": 139, "revenue": 232963.0, "average_revenue": 1676.0, "average_orders": 5.4}], "again": [0.0, 0.6, 0.8, 0.9, 1.2, 1.6, 1.9, 2.4, 2.8, 3.0, 3.7, 4.3, 4.5, 5.0, 5.6, 6.0, 6.4, 7.1, 7.5, 8.1, 8.6, 9.8, 10.1, 10.4, 10.5, 10.9, 11.3, 11.8, 12.8, 13.3, 13.8, 14.3, 14.9, 15.4, 15.8, 16.6, 17.2, 17.6, 18.0, 18.3, 19.0, 19.7, 20.6, 21.1, 21.7, 22.1, 22.4, 22.7, 23.2, 23.9, 24.4, 24.8, 25.1, 25.4, 25.7, 26.2, 27.0, 27.6, 28.1, 28.5, 28.9, 29.3, 29.6, 30.2, 30.9, 31.1, 31.4, 31.6, 31.9, 32.3, 33.1, 33.6, 33.9, 34.4, 34.6, 35.1, 35.3, 35.8, 36.2, 36.4, 36.6, 36.9, 37.2, 37.8, 38.1, 38.6, 38.9, 39.1, 39.4, 39.6, 40.0, 40.8, 41.0, 41.3, 41.6, 42.2, 42.3, 42.8, 43.0, 43.2, 43.4, 43.7, 44.0, 44.4, 44.8, 45.2, 45.6, 46.0, 46.2, 46.5, 46.6, 46.7, 47.1, 47.5, 47.8, 47.9, 48.2, 48.6, 48.9, 49.3, 49.7, 50.0, 50.1, 50.3, 50.7, 51.1, 51.7, 51.8, 52.0, 52.2, 52.4, 52.7, 52.8, 53.2, 53.6, 53.8, 54.0, 54.0, 54.2, 54.5, 54.8, 54.9, 55.1, 55.3, 55.4, 55.5, 55.7, 56.1, 56.3, 56.4, 56.4, 56.8, 57.0, 57.0, 57.6, 57.7, 57.7, 57.8, 58.1, 58.5, 58.8], "pareto": [null, {"customers": 44, "share": 30.2}, {"customers": 87, "share": 37.1}, {"customers": 130, "share": 41.8}, {"customers": 173, "share": 45.5}, {"customers": 217, "share": 48.7}, {"customers": 260, "share": 51.5}, {"customers": 303, "share": 53.9}, {"customers": 346, "share": 56.1}, {"customers": 390, "share": 58.2}, {"customers": 433, "share": 60.0}, {"customers": 476, "share": 61.8}, {"customers": 519, "share": 63.4}, {"customers": 563, "share": 65.0}, {"customers": 606, "share": 66.4}, {"customers": 649, "share": 67.8}, {"customers": 692, "share": 69.1}, {"customers": 736, "share": 70.3}, {"customers": 779, "share": 71.5}, {"customers": 822, "share": 72.6}, {"customers": 865, "share": 73.7}, {"customers": 909, "share": 74.7}, {"customers": 952, "share": 75.7}, {"customers": 995, "share": 76.6}, {"customers": 1038, "share": 77.5}, {"customers": 1081, "share": 78.3}, {"customers": 1125, "share": 79.2}, {"customers": 1168, "share": 80.0}, {"customers": 1211, "share": 80.7}, {"customers": 1254, "share": 81.4}, {"customers": 1298, "share": 82.1}, {"customers": 1341, "share": 82.8}, {"customers": 1384, "share": 83.5}, {"customers": 1427, "share": 84.1}, {"customers": 1471, "share": 84.7}, {"customers": 1514, "share": 85.3}, {"customers": 1557, "share": 85.8}, {"customers": 1600, "share": 86.3}, {"customers": 1644, "share": 86.9}, {"customers": 1687, "share": 87.4}, {"customers": 1730, "share": 87.8}, {"customers": 1773, "share": 88.3}, {"customers": 1817, "share": 88.8}, {"customers": 1860, "share": 89.2}, {"customers": 1903, "share": 89.6}, {"customers": 1946, "share": 90.0}, {"customers": 1990, "share": 90.4}, {"customers": 2033, "share": 90.8}, {"customers": 2076, "share": 91.2}, {"customers": 2119, "share": 91.5}, {"customers": 2162, "share": 91.9}], "slipping": 232962.51, "once": 35, "log": [["Raw rows", 541909], ["Exact duplicate rows removed", 5268], ["Fees and manual entries removed", 2989], ["Cancellation rows set aside", 8668], ["Zero or negative quantity or price removed", 2480], ["Sales that were fully cancelled later", 2818], ["Clean rows", 519686]]};
+const $=i=>document.getElementById(i),gbp=n=>'£'+Math.round(n).toLocaleString('en-GB'),big=n=>n>=1e6?'£'+(n/1e6).toFixed(1)+'m':'£'+Math.round(n/1e3)+'k';
+const names=['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+$('tenths').innerHTML=D.tenths.map((t,i)=>`<div style="height:${t.percent/60*82}%" title="${t.customers} customers, ${t.percent}% of revenue">${i<4?`<b>${Math.round(t.percent)}%</b>`:''}</div>`).join('');
+$('facts').innerHTML=[[big(D.totals.revenue),'revenue in the year'],[D.totals.orders.toLocaleString('en-GB'),'orders'],[D.totals.customers.toLocaleString('en-GB'),'customers with a number'],[D.once+'%','of customers ordered only once']].map(f=>`<div><div class="num">${f[0]}</div><span>${f[1]}</span></div>`).join('');
+$('log').innerHTML=D.log.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toLocaleString('en-GB')}</td></tr>`).join('');
+const about={'Active regulars':'4 or more orders, bought recently','Growing':'2 or 3 orders, bought recently','New':'1 order, bought recently','Slipping regulars':'4 or more orders, quiet for 90+ days','Gone quiet':'1 to 3 orders, quiet for 90+ days'};
+const mx=Math.max(...D.segments.map(s=>s.revenue));
+$('groups').innerHTML=D.segments.map(s=>`<div class="g ${s.segment==='Slipping regulars'?'hot':''}"><div><h3>${s.segment}</h3><small>${about[s.segment]}</small></div><div class="track"><i style="width:${s.revenue/mx*100}%"></i></div><b>${big(s.revenue)}</b><b>${s.customers.toLocaleString('en-GB')}</b></div>`).join('');
+
+const tip=$('tip'),say=(e,t)=>{tip.textContent=t;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(e.clientX-w/2,innerWidth-w-8))+'px';tip.style.top=(e.clientY-48)+'px'},hush=()=>tip.style.opacity=0;
+const drawMonths=()=>{const s=$('months'),W=s.clientWidth,H=270,b=34,max=1.5e6,n=D.monthly.length,l=46,g=(W-l)/n;
+ s.innerHTML=[0,.5e6,1e6,1.5e6].map(v=>{const y=H-b-v/max*(H-b-20);return `<line x1="${l}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="0" y="${y+4}">${v?big(v):'£0'}</text>`}).join('')
+ +D.monthly.map((m,i)=>{const h=m.revenue/max*(H-b-20),hot=i>8&&i<12;return `<rect x="${l+i*g+g*.16}" y="${H-b-h}" width="${g*.68}" height="${h}" rx="3" fill="${hot?'var(--hot)':'var(--bar)'}" opacity="${i==12?.45:1}"/><rect data-i="${i}" x="${l+i*g}" y="0" width="${g}" height="${H-b}" fill="transparent"/>`+(W>420||i%2==0?`<text x="${l+i*g+g/2}" y="${H-12}" text-anchor="middle">${names[i]}</text>`:'')}).join('');
+ s.querySelectorAll('[data-i]').forEach(r=>{const m=D.monthly[r.dataset.i];r.onpointermove=e=>say(e,`${m.month}: ${gbp(m.revenue)}, ${m.orders.toLocaleString('en-GB')} orders`);r.onpointerleave=hush})};
+const drawAgain=()=>{const s=$('again'),W=s.clientWidth,H=270,b=34,l=38,x=d=>l+d/160*(W-l-14),y=p=>H-b-p/70*(H-b-20);
+ s.innerHTML=[0,20,40,60].map(p=>`<line x1="${l}" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="0" y="${y(p)+4}">${p}%</text>`).join('')
+ +[0,40,80,120,160].map(d=>`<text x="${x(d)}" y="${H-12}" text-anchor="${d==160?'end':'middle'}">${d?d+(d==160?' days':''):'0'}</text>`).join('')
+ +`<path d="M${D.again.map((p,d)=>x(d)+','+y(p)).join('L')}" fill="none" stroke="var(--bar)" stroke-width="3"/>`
+ +[30,122].map(d=>`<circle cx="${x(d)}" cy="${y(D.again[d])}" r="6" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="${x(d)+(d==30?12:-10)}" y="${y(D.again[d])+(d==30?18:-12)}" text-anchor="${d==30?'start':'end'}">${Math.round(D.again[d])}% by day ${d}</text>`).join('')
+ +`<line id="cur" y1="10" y2="${H-b}" stroke="var(--soft)" opacity="0"/><rect id="hit" x="${l}" y="0" width="${W-l}" height="${H-b}" fill="transparent"/>`;
+ $('hit').onpointermove=e=>{const d=Math.max(0,Math.min(160,Math.round((e.clientX-s.getBoundingClientRect().left-l)/(W-l-14)*160)));$('cur').setAttribute('x1',x(d));$('cur').setAttribute('x2',x(d));$('cur').setAttribute('opacity',1);say(e,`Day ${d}: ${D.again[d].toFixed(0)}% have ordered again`)};
+ $('hit').onpointerleave=()=>{$('cur').setAttribute('opacity',0);hush()}};
+const ro=new ResizeObserver(()=>{drawMonths();drawAgain()});ro.observe($('months'));
+const calc=()=>{const t=+$('top').value,p=D.pareto[t];$('topO').textContent=t+'%';$('topN').textContent=Math.round(p.share)+'% of revenue';$('topT').textContent=`comes from the top ${p.customers.toLocaleString('en-GB')} customers.`;
+ const r=+$('ret').value,s=+$('sp').value;$('retO').textContent=r+'%';$('spO').textContent=s+'%';$('winN').textContent=gbp(Math.round(D.slipping*r*s/1e4/100)*100)};
+['top','ret','sp'].forEach(i=>$(i).addEventListener('input',calc));calc();
+}
+</script>
+</body></html>
